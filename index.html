@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<title>115-2 體育室教師個人課表查詢</title>
+<style>
+  :root {
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --text: #111827;
+    --muted: #4B5563;
+    --border: #CBD5E1;
+    --primary: #1D4ED8;
+    --primary-bg: #EFF6FF;
+    --night-bg: #EEF2FF;
+    --night-text: #1E3A8A;
+    --scale: 1;
+  }
+
+  body.large-text {
+    --scale: 1.18;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 36px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Top Sticky Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #FFFFFF;
+    border-bottom: 2px solid #E2E8F0;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  .topbar-title {
+    font-size: calc(18px * var(--scale));
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s ease, background-color 0.12s ease;
+    user-select: none;
+    text-decoration: none;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-back {
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: calc(17px * var(--scale));
+    padding: 10px 16px;
+    min-height: 48px;
+  }
+
+  .btn-font {
+    background: #F8FAFC;
+    color: #1E293B;
+    border-color: #94A3B8;
+    font-size: calc(15px * var(--scale));
+    padding: 8px 12px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .btn-font.active {
+    background: #FEF3C7;
+    border-color: #D97706;
+    color: #92400E;
+  }
+
+  /* Picker View */
+  .picker-wrap {
+    padding: 14px 12px;
+  }
+
+  .picker-header {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 14px;
+    border: 1.5px solid #E2E8F0;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .picker-header h1 {
+    margin: 0 0 6px 0;
+    font-size: calc(22px * var(--scale));
+    font-weight: 900;
+    color: #0F172A;
+  }
+
+  .picker-prompt {
+    margin: 0;
+    font-size: calc(16px * var(--scale));
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .quick-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: #ECFDF5;
+    border: 2.5px solid #059669;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    color: #065F46;
+    font-family: inherit;
+    font-size: calc(18px * var(--scale));
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.12);
+  }
+
+  .quick-banner:active {
+    transform: scale(0.98);
+  }
+
+  .quick-arrow {
+    background: #059669;
+    color: #FFFFFF;
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: calc(15px * var(--scale));
+    white-space: nowrap;
+    margin-left: 8px;
+  }
+
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (min-width: 540px) {
+    .teacher-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .teacher-btn {
+    min-width: 0;
+    background: var(--card);
+    border: 2px solid #CBD5E1;
+    border-radius: 14px;
+    min-height: 70px;
+    padding: 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05);
+    transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+
+  .teacher-btn:active {
+    transform: scale(0.96);
+    background: var(--primary-bg);
+    border-color: var(--primary);
+  }
+
+  .teacher-btn.is-last {
+    border-color: #059669;
+    background: #F0FDF4;
+  }
+
+  .t-name {
+    font-size: clamp(17px, calc(5.2vw * var(--scale)), calc(22px * var(--scale)));
+    font-weight: 900;
+    color: #0F172A;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .t-meta {
+    font-size: calc(13px * var(--scale));
+    font-weight: 700;
+    color: #475569;
+    background: #F1F5F9;
+    padding: 1px 8px;
+    border-radius: 999px;
+  }
+
+  .picker-note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: calc(13px * var(--scale));
+    color: var(--muted);
+  }
+
+  /* Schedule View */
+  .schedule-wrap {
+    padding: 12px 8px 20px 8px;
+  }
+
+  .summary-card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1.5px solid #E2E8F0;
+    padding: 14px 14px;
+    margin-bottom: 12px;
+  }
+
+  .summary-name {
+    margin: 0 0 10px 0;
+    font-size: calc(24px * var(--scale));
+    font-weight: 900;
+    color: #0F172A;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    font-size: calc(15px * var(--scale));
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pill-total {
+    background: #DBEAFE;
+    color: #1E40AF;
+  }
+
+  .pill-day {
+    background: #FEF3C7;
+    color: #92400E;
+  }
+
+  .pill-night {
+    background: #E0E7FF;
+    color: #3730A3;
+  }
+
+  /* Matrix Table - Fits phone width with ZERO horizontal scroll */
+  .matrix-box {
+    background: var(--card);
+    border-radius: 16px;
+    border: 2px solid #94A3B8;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  table.matrix th,
+  table.matrix td {
+    border: 1px solid #CBD5E1;
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 2px;
+    word-break: keep-all;
+  }
+
+  table.matrix thead th {
+    background: #1E293B;
+    color: #FFFFFF;
+    font-size: calc(16px * var(--scale));
+    font-weight: 800;
+    padding: 10px 2px;
+  }
+
+  .col-slot {
+    width: 23%;
+  }
+
+  .col-day {
+    width: 15.4%;
+  }
+
+  .sec-row td {
+    font-size: calc(14px * var(--scale));
+    font-weight: 900;
+    padding: 5px 8px;
+    text-align: left;
+    letter-spacing: 0.5px;
+  }
+
+  .sec-day td {
+    background: #FFFBEB;
+    color: #92400E;
+    border-top: 2px solid #CBD5E1;
+  }
+
+  .sec-night td {
+    background: var(--night-bg);
+    color: var(--night-text);
+    border-top: 2.5px solid #94A3B8;
+  }
+
+  .slot-label {
+    background: #F8FAFC;
+    padding: 8px 2px !important;
+  }
+
+  .slot-name {
+    display: block;
+    font-size: clamp(13px, calc(3.8vw * var(--scale)), calc(16px * var(--scale)));
+    font-weight: 900;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+
+  .slot-time {
+    display: block;
+    font-size: clamp(9.5px, calc(2.7vw * var(--scale)), calc(12px * var(--scale)));
+    font-weight: 600;
+    color: #475569;
+    margin-top: 2px;
+    letter-spacing: -0.4px;
+  }
+
+  .cell-empty {
+    background: #FAFAFA;
+    color: #CBD5E1;
+    font-size: calc(15px * var(--scale));
+    font-weight: 700;
+    height: 60px;
+  }
+
+  .cell-active {
+    height: 60px;
+    padding: 3px 2px !important;
+    cursor: pointer;
+  }
+
+  .course-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    font-weight: 900;
+    line-height: 1.15;
+    padding: 3px 2px;
+    word-break: break-all;
+    text-align: center;
+  }
+
+  .chip-2 {
+    font-size: clamp(14px, calc(4.2vw * var(--scale)), calc(18px * var(--scale)));
+  }
+
+  .chip-3 {
+    font-size: clamp(12px, calc(3.4vw * var(--scale)), calc(15px * var(--scale)));
+  }
+
+  .chip-4 {
+    font-size: clamp(11px, calc(3.1vw * var(--scale)), calc(14px * var(--scale)));
+  }
+
+  /* High-contrast sport palettes */
+  .sp-撞球 { background: #DBEAFE; border-color: #2563EB; color: #1E3A8A; }
+  .sp-桌球 { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .sp-羽球 { background: #FEF3C7; border-color: #D97706; color: #78350F; }
+  .sp-籃球 { background: #FFEDD5; border-color: #EA580C; color: #7C2D12; }
+  .sp-排球 { background: #FCE7F3; border-color: #DB2777; color: #831843; }
+  .sp-網球 { background: #CCFBF1; border-color: #0D9488; color: #134E4A; }
+  .sp-special { background: #EDE9FE; border-color: #7C3AED; color: #4C1D95; }
+
+  .sat-callout {
+    background: #FFFBEB;
+    border: 2.5px solid #D97706;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: calc(16px * var(--scale));
+    font-weight: 800;
+    color: #78350F;
+    cursor: pointer;
+  }
+
+  .sat-callout span {
+    display: block;
+    font-size: calc(14px * var(--scale));
+    font-weight: 600;
+    margin-top: 3px;
+    color: #92400E;
+  }
+
+  /* Detail Cards */
+  .detail-heading {
+    margin: 14px 4px 10px 4px;
+    font-size: calc(19px * var(--scale));
+    font-weight: 900;
+    color: #0F172A;
+  }
+
+  .detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .detail-card {
+    background: var(--card);
+    border: 2px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .detail-card.night-card {
+    border-left: 6px solid #4F46E5;
+  }
+
+  .detail-card.day-card {
+    border-left: 6px solid #2563EB;
+  }
+
+  .detail-card.sat-card {
+    border-left: 6px solid #D97706;
+  }
+
+  .detail-card.flash {
+    border-color: #DC2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+  }
+
+  .detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .detail-time {
+    font-size: calc(17px * var(--scale));
+    font-weight: 900;
+    color: #0F172A;
+  }
+
+  .detail-badge {
+    font-size: calc(15px * var(--scale));
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .detail-classes {
+    font-size: calc(15px * var(--scale));
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .detail-classes strong {
+    color: #0F172A;
+  }
+
+  .bottom-back {
+    margin-top: 18px;
+    width: 100%;
+    min-height: 56px;
+    font-size: calc(19px * var(--scale));
+    border-radius: 14px;
+  }
+
+  @media print {
+    .topbar, .bottom-back, .quick-banner, .btn-font {
+      display: none !important;
+    }
+    body {
+      background: #FFFFFF;
+    }
+    .app {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- VIEW 1: PICKER -->
+  <div id="view-picker">
+    <div class="topbar">
+      <h2 class="topbar-title">115-2 體育室個人課表</h2>
+      <button type="button" class="btn btn-font" id="btn-font-1" onclick="toggleLargeFont()">🔍 放大字體</button>
+    </div>
+
+    <div class="picker-wrap">
+      <div class="picker-header">
+        <h1>崑山科技大學 體育室</h1>
+        <p class="picker-prompt">👇 請點選您的名字（依姓氏筆畫排列）</p>
+      </div>
+
+      <button type="button" id="quick-banner" class="quick-banner hidden" onclick="openLastTeacher()">
+        <span id="quick-banner-text">📌 上次查看：</span>
+        <span class="quick-arrow">直接開啟 →</span>
+      </button>
+
+      <div id="teacher-grid" class="teacher-grid"></div>
+
+      <p class="picker-note">115學年度第2學期｜每次上課以 2 節計｜手機離線也可開啟</p>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PERSONAL MATRIX -->
+  <div id="view-schedule" class="hidden">
+    <div class="topbar">
+      <button type="button" class="btn btn-back" onclick="showPicker()">← 換其他老師</button>
+      <button type="button" class="btn btn-font" id="btn-font-2" onclick="toggleLargeFont()">🔍 放大字體</button>
+    </div>
+
+    <div class="schedule-wrap">
+      <div class="summary-card">
+        <h1 class="summary-name" id="sch-name"></h1>
+        <div class="stat-row" id="sch-stats"></div>
+      </div>
+
+      <div class="matrix-box">
+        <table class="matrix" aria-label="個人矩陣課表">
+          <thead>
+            <tr>
+              <th class="col-slot">節次</th>
+              <th class="col-day">一</th>
+              <th class="col-day">二</th>
+              <th class="col-day">三</th>
+              <th class="col-day">四</th>
+              <th class="col-day">五</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+
+      <div id="sat-callout" class="sat-callout hidden"></div>
+
+      <h2 class="detail-heading">📋 上課時間與班級明細</h2>
+      <div id="detail-list" class="detail-list"></div>
+
+      <button type="button" class="btn btn-back bottom-back" onclick="showPicker()">← 回名字列表選其他老師</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TEACHERS = [{"name":"李士賢","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":2,"slot":"3-4","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四公廣一Ａ","四機汽一Ａ","四機械一Ｂ","四機械一Ｃ","四應材一Ａ"]},{"day":4,"slot":"3-4","sport":"排球","short":"排球","isNight":false,"classType":"同時段班級","classes":["四視訊二Ａ","四視訊二Ｂ","四空設二Ａ","四空設二Ｂ","四應材二Ａ","四資管一Ｄ"]},{"day":4,"slot":"7-8","sport":"排球","short":"排球","isNight":false,"classType":"同時段班級","classes":["四視訊一Ａ","四視訊一Ｂ","四資工一Ａ","四空設一Ａ","四空設一Ｂ","四餐飲一Ｊ"]}]},{"name":"林高義","sessionsCount":2,"dayPeriods":0,"nightPeriods":4,"totalPeriods":4,"sessions":[{"day":4,"slot":"n1-2","sport":"撞球","short":"撞球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":4,"slot":"n3-4","sport":"桌球","short":"桌球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"洪美娟","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":3,"slot":"3-4","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四樂活二Ａ","四幼保二Ｃ","四餐飲二Ａ","四餐飲二Ｂ","四休運二Ａ","四旅遊二Ａ"]},{"day":4,"slot":"5-6","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四樂活一Ａ","四幼保一Ｃ","四餐飲一Ａ","四餐飲一Ｂ","四旅運一Ａ"]},{"day":4,"slot":"7-8","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四視訊一Ａ","四視訊一Ｂ","四資工一Ａ","四空設一Ａ","四空設一Ｂ","四餐飲一Ｊ"]}]},{"name":"洪榮臨","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":1,"slot":"7-8","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四公廣二Ａ","四電遊二Ａ","四機汽二Ａ","四機械二Ｂ","四機械二Ｃ","四資工二Ａ"]},{"day":2,"slot":"5-6","sport":"排球","short":"排球","isNight":false,"classType":"同時段班級","classes":["四環工二Ａ","四環工二Ｂ","四電機二Ａ","四機器人二Ａ","四車電二Ａ"]},{"day":2,"slot":"7-8","sport":"排球","short":"排球","isNight":false,"classType":"同時段班級","classes":["四環工一Ａ","四環工一Ｂ","四電機一Ａ","四機器人一Ａ","四車電一Ａ"]}]},{"name":"徐華宏","sessionsCount":7,"dayPeriods":14,"nightPeriods":0,"totalPeriods":14,"sessions":[{"day":1,"slot":"3-4","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四企管一Ａ","四餐飲一Ｃ","四餐飲一Ｇ","四資管一Ａ","四房管一Ａ"]},{"day":1,"slot":"5-6","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四企管二Ａ","四餐飲二Ｃ","四餐飲二Ｇ","四資管二Ａ","四房管二Ａ"]},{"day":2,"slot":"3-4","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四公廣一Ａ","四機汽一Ａ","四機械一Ｂ","四機械一Ｃ","四應材一Ａ"]},{"day":2,"slot":"7-8","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四環工一Ａ","四環工一Ｂ","四電機一Ａ","四機器人一Ａ","四車電一Ａ"]},{"day":3,"slot":"3-4","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四樂活二Ａ","四幼保二Ｃ","四餐飲二Ａ","四餐飲二Ｂ","四休運二Ａ","四旅遊二Ａ"]},{"day":4,"slot":"3-4","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四視訊二Ａ","四視訊二Ｂ","四空設二Ａ","四空設二Ｂ","四應材二Ａ","四資管一Ｄ"]},{"day":4,"slot":"7-8","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四視訊一Ａ","四視訊一Ｂ","四資工一Ａ","四空設一Ａ","四空設一Ｂ","四餐飲一Ｊ"]}]},{"name":"高宏鎮","sessionsCount":2,"dayPeriods":4,"nightPeriods":0,"totalPeriods":4,"sessions":[{"day":5,"slot":"3-4","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四視覺二Ａ","四視覺二Ｂ","四資傳二Ａ","四餐飲二Ｈ","四時尚二Ａ","四餐飲二Ｅ","四餐飲二Ｄ"]},{"day":5,"slot":"5-6","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四視覺一Ａ","四視覺一Ｂ","四互樂一Ａ","四時尚一Ａ","四餐飲一Ｈ","四餐飲一Ｋ"]}]},{"name":"馬嘉利","sessionsCount":3,"dayPeriods":2,"nightPeriods":4,"totalPeriods":6,"sessions":[{"day":2,"slot":"n3-4","sport":"桌球","short":"桌球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":4,"slot":"n3-4","sport":"撞球","short":"撞球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":6,"slot":"sat134","sport":"資管視傳產攜","short":"產攜","isNight":false,"classType":"另列專班（六134）","classes":["資管視傳產攜"]}]},{"name":"許景林","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":2,"slot":"5-6","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四環工二Ａ","四環工二Ｂ","四電機二Ａ","四機器人二Ａ","四車電二Ａ"]},{"day":4,"slot":"5-6","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四樂活一Ａ","四幼保一Ｃ","四餐飲一Ａ","四餐飲一Ｂ","四旅運一Ａ"]},{"day":5,"slot":"5-6","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四視覺一Ａ","四視覺一Ｂ","四互樂一Ａ","四時尚一Ａ","四餐飲一Ｈ","四餐飲一Ｋ"]}]},{"name":"陳文榮","sessionsCount":2,"dayPeriods":4,"nightPeriods":0,"totalPeriods":4,"sessions":[{"day":5,"slot":"3-4","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四視覺二Ａ","四視覺二Ｂ","四資傳二Ａ","四餐飲二Ｈ","四時尚二Ａ","四餐飲二Ｅ","四餐飲二Ｄ"]},{"day":5,"slot":"5-6","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四視覺一Ａ","四視覺一Ｂ","四互樂一Ａ","四時尚一Ａ","四餐飲一Ｈ","四餐飲一Ｋ"]}]},{"name":"陳秀花","sessionsCount":2,"dayPeriods":0,"nightPeriods":4,"totalPeriods":4,"sessions":[{"day":4,"slot":"n1-2","sport":"羽球","short":"羽球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":4,"slot":"n3-4","sport":"羽球","short":"羽球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"陳柏翰","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":2,"slot":"5-6","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四環工二Ａ","四環工二Ｂ","四電機二Ａ","四機器人二Ａ","四車電二Ａ"]},{"day":2,"slot":"7-8","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四環工一Ａ","四環工一Ｂ","四電機一Ａ","四機器人一Ａ","四車電一Ａ"]},{"day":6,"slot":"sat134","sport":"資管視傳產攜","short":"產攜","isNight":false,"classType":"另列專班（六134）","classes":["資管視傳產攜"]}]},{"name":"陳該發","sessionsCount":2,"dayPeriods":0,"nightPeriods":4,"totalPeriods":4,"sessions":[{"day":2,"slot":"n1-2","sport":"桌球","short":"桌球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":4,"slot":"n1-2","sport":"桌球","short":"桌球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"莫金玉","sessionsCount":2,"dayPeriods":4,"nightPeriods":0,"totalPeriods":4,"sessions":[{"day":1,"slot":"5-6","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四企管二Ａ","四餐飲二Ｃ","四餐飲二Ｇ","四資管二Ａ","四房管二Ａ"]},{"day":1,"slot":"7-8","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四公廣二Ａ","四電遊二Ａ","四機汽二Ａ","四機械二Ｂ","四機械二Ｃ","四資工二Ａ"]}]},{"name":"黃晁億","sessionsCount":2,"dayPeriods":0,"nightPeriods":4,"totalPeriods":4,"sessions":[{"day":2,"slot":"n1-2","sport":"籃球","short":"籃球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":2,"slot":"n3-4","sport":"籃球","short":"籃球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"楊童超","sessionsCount":8,"dayPeriods":16,"nightPeriods":0,"totalPeriods":16,"sessions":[{"day":1,"slot":"3-4","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四企管一Ａ","四餐飲一Ｃ","四餐飲一Ｇ","四資管一Ａ","四房管一Ａ"]},{"day":1,"slot":"5-6","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四企管二Ａ","四餐飲二Ｃ","四餐飲二Ｇ","四資管二Ａ","四房管二Ａ"]},{"day":1,"slot":"7-8","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四公廣二Ａ","四電遊二Ａ","四機汽二Ａ","四機械二Ｂ","四機械二Ｃ","四資工二Ａ"]},{"day":2,"slot":"5-6","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四環工二Ａ","四環工二Ｂ","四電機二Ａ","四機器人二Ａ","四車電二Ａ"]},{"day":2,"slot":"7-8","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四環工一Ａ","四環工一Ｂ","四電機一Ａ","四機器人一Ａ","四車電一Ａ"]},{"day":3,"slot":"3-4","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四樂活二Ａ","四幼保二Ｃ","四餐飲二Ａ","四餐飲二Ｂ","四休運二Ａ","四旅遊二Ａ"]},{"day":4,"slot":"3-4","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四視訊二Ａ","四視訊二Ｂ","四空設二Ａ","四空設二Ｂ","四應材二Ａ","四資管一Ｄ"]},{"day":4,"slot":"7-8","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四視訊一Ａ","四視訊一Ｂ","四資工一Ａ","四空設一Ａ","四空設一Ｂ","四餐飲一Ｊ"]}]},{"name":"詹建人","sessionsCount":7,"dayPeriods":14,"nightPeriods":0,"totalPeriods":14,"sessions":[{"day":2,"slot":"3-4","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四公廣一Ａ","四機汽一Ａ","四機械一Ｂ","四機械一Ｃ","四應材一Ａ"]},{"day":2,"slot":"5-6","sport":"資工一Ｇ全英班","short":"全英班","isNight":false,"classType":"專班課程","classes":["資工一Ｇ全英班"]},{"day":2,"slot":"7-8","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四環工一Ａ","四環工一Ｂ","四電機一Ａ","四機器人一Ａ","四車電一Ａ"]},{"day":3,"slot":"3-4","sport":"網球","short":"網球","isNight":false,"classType":"同時段班級","classes":["四樂活二Ａ","四幼保二Ｃ","四餐飲二Ａ","四餐飲二Ｂ","四休運二Ａ","四旅遊二Ａ"]},{"day":4,"slot":"3-4","sport":"海青","short":"海青","isNight":false,"classType":"專班課程","classes":["海青"]},{"day":4,"slot":"5-6","sport":"撞球","short":"撞球","isNight":false,"classType":"同時段班級","classes":["四樂活一Ａ","四幼保一Ｃ","四餐飲一Ａ","四餐飲一Ｂ","四旅運一Ａ"]},{"day":5,"slot":"3-4","sport":"產攜班","short":"產攜班","isNight":false,"classType":"專班課程","classes":["產攜班"]}]},{"name":"廖志猛","sessionsCount":4,"dayPeriods":4,"nightPeriods":4,"totalPeriods":8,"sessions":[{"day":4,"slot":"5-6","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四樂活一Ａ","四幼保一Ｃ","四餐飲一Ａ","四餐飲一Ｂ","四旅運一Ａ"]},{"day":4,"slot":"7-8","sport":"籃球","short":"籃球","isNight":false,"classType":"同時段班級","classes":["四視訊一Ａ","四視訊一Ｂ","四資工一Ａ","四空設一Ａ","四空設一Ｂ","四餐飲一Ｊ"]},{"day":4,"slot":"n1-2","sport":"籃球","short":"籃球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":4,"slot":"n3-4","sport":"籃球","short":"籃球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"廖敏淑","sessionsCount":3,"dayPeriods":2,"nightPeriods":4,"totalPeriods":6,"sessions":[{"day":2,"slot":"5-6","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四環工二Ａ","四環工二Ｂ","四電機二Ａ","四機器人二Ａ","四車電二Ａ"]},{"day":2,"slot":"n1-2","sport":"羽球","short":"羽球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":2,"slot":"n3-4","sport":"羽球","short":"羽球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"潘建州","sessionsCount":3,"dayPeriods":2,"nightPeriods":4,"totalPeriods":6,"sessions":[{"day":1,"slot":"3-4","sport":"羽球","short":"羽球","isNight":false,"classType":"同時段班級","classes":["四企管一Ａ","四餐飲一Ｃ","四餐飲一Ｇ","四資管一Ａ","四房管一Ａ"]},{"day":2,"slot":"n1-2","sport":"撞球","short":"撞球","isNight":true,"classType":"夜間部體育課","classes":[]},{"day":2,"slot":"n3-4","sport":"撞球","short":"撞球","isNight":true,"classType":"夜間部體育課","classes":[]}]},{"name":"羅國城","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":4,"slot":"3-4","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四視訊二Ａ","四視訊二Ｂ","四空設二Ａ","四空設二Ｂ","四應材二Ａ","四資管一Ｄ"]},{"day":5,"slot":"3-4","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四視覺二Ａ","四視覺二Ｂ","四資傳二Ａ","四餐飲二Ｈ","四時尚二Ａ","四餐飲二Ｅ","四餐飲二Ｄ"]},{"day":5,"slot":"5-6","sport":"桌球","short":"桌球","isNight":false,"classType":"同時段班級","classes":["四視覺一Ａ","四視覺一Ｂ","四互樂一Ａ","四時尚一Ａ","四餐飲一Ｈ","四餐飲一Ｋ"]}]},{"name":"羅詩文","sessionsCount":3,"dayPeriods":6,"nightPeriods":0,"totalPeriods":6,"sessions":[{"day":1,"slot":"5-6","sport":"企二Ｂ資工一Ｆ全英併班","short":"全英併班","isNight":false,"classType":"專班課程","classes":["企二Ｂ資工一Ｆ全英併班"]},{"day":1,"slot":"7-8","sport":"車電電機全英併班","short":"全英併班","isNight":false,"classType":"專班課程","classes":["車電電機全英併班"]},{"day":4,"slot":"5-6","sport":"企管電機全英班","short":"全英班","isNight":false,"classType":"專班課程","classes":["企管電機全英班"]}]}];
+
+const TEACHER_MAP = {};
+TEACHERS.forEach(t => { TEACHER_MAP[t.name] = t; });
+
+const DAY_NAMES = { 1: '週一', 2: '週二', 3: '週三', 4: '週四', 5: '週五', 6: '週六' };
+
+const SLOT_META = {
+  '3-4':    { name: '3–4節',  full: '第 3–4 節',  time: '10:10~12:00', isNight: false },
+  '5-6':    { name: '5–6節',  full: '第 5–6 節',  time: '13:30~15:20', isNight: false },
+  '7-8':    { name: '7–8節',  full: '第 7–8 節',  time: '15:30~17:20', isNight: false },
+  'n1-2':   { name: '夜1–2', full: '夜間 1–2 節', time: '18:30~20:10', isNight: true  },
+  'n3-4':   { name: '夜3–4', full: '夜間 3–4 節', time: '20:15~21:55', isNight: true  },
+  'sat134': { name: '六134', full: '另列（六134）', time: '另排時段',   isNight: false }
+};
+
+const MATRIX_SECTIONS = [
+  { title: '☀️ 日間部', cls: 'sec-day',   slots: ['3-4', '5-6', '7-8'] },
+  { title: '🌙 夜間部', cls: 'sec-night', slots: ['n1-2', 'n3-4'] }
+];
+
+const KEY_LAST = 'ksu_sport_1152_last_teacher';
+const KEY_FONT = 'ksu_sport_1152_large_font';
+
+function getSportClass(shortTxt) {
+  const known = ['撞球', '桌球', '羽球', '籃球', '排球', '網球'];
+  if (known.includes(shortTxt)) return 'sp-' + shortTxt;
+  return 'sp-special';
+}
+
+function getChipSizeClass(shortTxt) {
+  if (shortTxt.length <= 2) return 'chip-2';
+  if (shortTxt.length === 3) return 'chip-3';
+  return 'chip-4';
+}
+
+function applySavedFont() {
+  const isLarge = localStorage.getItem(KEY_FONT) === '1';
+  document.body.classList.toggle('large-text', isLarge);
+  [document.getElementById('btn-font-1'), document.getElementById('btn-font-2')].forEach(btn => {
+    if (!btn) return;
+    btn.classList.toggle('active', isLarge);
+    btn.textContent = isLarge ? '🔎 標準字體' : '🔍 放大字體';
+  });
+}
+
+function toggleLargeFont() {
+  const next = localStorage.getItem(KEY_FONT) !== '1';
+  localStorage.setItem(KEY_FONT, next ? '1' : '0');
+  applySavedFont();
+}
+
+function renderPicker() {
+  const last = localStorage.getItem(KEY_LAST);
+  const banner = document.getElementById('quick-banner');
+  if (last && TEACHER_MAP[last]) {
+    document.getElementById('quick-banner-text').textContent = '📌 上次查看：' + last + ' 老師';
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const grid = document.getElementById('teacher-grid');
+  grid.innerHTML = '';
+  TEACHERS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'teacher-btn' + (t.name === last ? ' is-last' : '');
+    btn.onclick = () => selectTeacher(t.name);
+
+    const nm = document.createElement('span');
+    nm.className = 't-name';
+    nm.textContent = t.name;
+
+    const meta = document.createElement('span');
+    meta.className = 't-meta';
+    meta.textContent = t.totalPeriods + '節';
+
+    btn.appendChild(nm);
+    btn.appendChild(meta);
+    grid.appendChild(btn);
+  });
+}
+
+function openLastTeacher() {
+  const last = localStorage.getItem(KEY_LAST);
+  if (last && TEACHER_MAP[last]) {
+    selectTeacher(last);
+  }
+}
+
+function selectTeacher(name) {
+  if (!TEACHER_MAP[name]) return;
+  localStorage.setItem(KEY_LAST, name);
+  if (decodeURIComponent(location.hash.slice(1)) !== name) {
+    location.hash = encodeURIComponent(name);
+  }
+  renderSchedule(name);
+  document.getElementById('view-picker').classList.add('hidden');
+  document.getElementById('view-schedule').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function showPicker() {
+  if (location.hash) {
+    history.pushState('', document.title, window.location.pathname + window.location.search);
+  }
+  renderPicker();
+  document.getElementById('view-schedule').classList.add('hidden');
+  document.getElementById('view-picker').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function jumpToDetail(cardId) {
+  const el = document.getElementById(cardId);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 1200);
+}
+
+function renderSchedule(name) {
+  const t = TEACHER_MAP[name];
+  document.getElementById('sch-name').textContent = t.name + ' 老師 個人課表';
+
+  const statsEl = document.getElementById('sch-stats');
+  statsEl.innerHTML = '';
+  const pills = [
+    { cls: 'pill-total', text: '總計 ' + t.totalPeriods + ' 節（' + t.sessionsCount + ' 次）' },
+    { cls: 'pill-day',   text: '☀️ 日間 ' + t.dayPeriods + ' 節' },
+    { cls: 'pill-night', text: '🌙 夜間 ' + t.nightPeriods + ' 節' }
+  ];
+  pills.forEach(p => {
+    const sp = document.createElement('span');
+    sp.className = 'stat-pill ' + p.cls;
+    sp.textContent = p.text;
+    statsEl.appendChild(sp);
+  });
+
+  // Index sessions by day_slot
+  const cellMap = {};
+  let satSession = null;
+  t.sessions.forEach((s, idx) => {
+    s._cardId = 'detail-card-' + idx;
+    if (s.day === 6) {
+      satSession = s;
+    } else {
+      cellMap[s.day + '_' + s.slot] = s;
+    }
+  });
+
+  // Render matrix rows
+  const tbody = document.getElementById('matrix-body');
+  tbody.innerHTML = '';
+
+  MATRIX_SECTIONS.forEach(sec => {
+    const secTr = document.createElement('tr');
+    secTr.className = 'sec-row ' + sec.cls;
+    const secTd = document.createElement('td');
+    secTd.colSpan = 6;
+    secTd.textContent = sec.title;
+    secTr.appendChild(secTd);
+    tbody.appendChild(secTr);
+
+    sec.slots.forEach(slotKey => {
+      const meta = SLOT_META[slotKey];
+      const tr = document.createElement('tr');
+
+      const th = document.createElement('td');
+      th.className = 'slot-label';
+      const sn = document.createElement('span');
+      sn.className = 'slot-name';
+      sn.textContent = meta.name;
+      const st = document.createElement('span');
+      st.className = 'slot-time';
+      st.textContent = meta.time;
+      th.appendChild(sn);
+      th.appendChild(st);
+      tr.appendChild(th);
+
+      for (let d = 1; d <= 5; d++) {
+        const td = document.createElement('td');
+        const s = cellMap[d + '_' + slotKey];
+        if (!s) {
+          td.className = 'cell-empty';
+          td.textContent = '—';
+        } else {
+          td.className = 'cell-active';
+          td.onclick = () => jumpToDetail(s._cardId);
+          const chip = document.createElement('div');
+          chip.className = 'course-chip ' + getChipSizeClass(s.short) + ' ' + getSportClass(s.short);
+          chip.textContent = s.short;
+          td.appendChild(chip);
+        }
+        tr.appendChild(td);
+      }
+
+      tbody.appendChild(tr);
+    });
+  });
+
+  // Saturday special note
+  const satBox = document.getElementById('sat-callout');
+  if (satSession) {
+    satBox.innerHTML = '📅 另列課程：週六（六134）｜' + satSession.sport + '（2 節）<span>點此查看下方課程明細</span>';
+    satBox.onclick = () => jumpToDetail(satSession._cardId);
+    satBox.classList.remove('hidden');
+  } else {
+    satBox.classList.add('hidden');
+  }
+
+  // Render detail cards
+  const listEl = document.getElementById('detail-list');
+  listEl.innerHTML = '';
+  t.sessions.forEach(s => {
+    const meta = SLOT_META[s.slot];
+    const card = document.createElement('div');
+    card.id = s._cardId;
+    card.className = 'detail-card ' + (s.day === 6 ? 'sat-card' : (s.isNight ? 'night-card' : 'day-card'));
+
+    const top = document.createElement('div');
+    top.className = 'detail-top';
+
+    const tm = document.createElement('div');
+    tm.className = 'detail-time';
+    tm.textContent = DAY_NAMES[s.day] + ' ' + meta.full + '　' + meta.time;
+
+    const badge = document.createElement('span');
+    badge.className = 'detail-badge ' + getSportClass(s.short);
+    badge.textContent = s.sport;
+
+    top.appendChild(tm);
+    top.appendChild(badge);
+    card.appendChild(top);
+
+    const clsDiv = document.createElement('div');
+    clsDiv.className = 'detail-classes';
+    if (s.classes && s.classes.length > 0) {
+      const lbl = document.createElement('strong');
+      lbl.textContent = s.classType + '：';
+      clsDiv.appendChild(lbl);
+      clsDiv.appendChild(document.createTextNode(s.classes.join('、')));
+    } else {
+      clsDiv.textContent = s.classType + '（2 節）';
+    }
+    card.appendChild(clsDiv);
+
+    listEl.appendChild(card);
+  });
+}
+
+function handleHash() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (h && TEACHER_MAP[h]) {
+    renderSchedule(h);
+    document.getElementById('view-picker').classList.add('hidden');
+    document.getElementById('view-schedule').classList.remove('hidden');
+  } else {
+    renderPicker();
+    document.getElementById('view-schedule').classList.add('hidden');
+    document.getElementById('view-picker').classList.remove('hidden');
+  }
+}
+
+window.addEventListener('hashchange', handleHash);
+applySavedFont();
+handleHash();
+</script>
+</body>
+</html>
